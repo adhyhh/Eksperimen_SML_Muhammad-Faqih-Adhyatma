@@ -1,0 +1,31 @@
+name: preprocessing
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "house_price_raw/**"
+      - "preprocessing/automate_Muhammad-Faqih-Adhyatma.py"
+      - ".github/workflows/preprocessing.yml"
+permissions:
+  contents: write
+jobs:
+  preprocess:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.7"
+      - run: pip install -r requirements.txt
+      - run: python preprocessing/automate_Muhammad-Faqih-Adhyatma.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: house_price_preprocessing
+          path: preprocessing/house_price_preprocessing
+      - name: Commit hasil
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add preprocessing/house_price_preprocessing
+          git diff --cached --quiet || git commit -m "Update dataset preprocessing"
+          git push
